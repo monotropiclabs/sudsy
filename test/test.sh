@@ -95,6 +95,18 @@ eq "$(as alice cat dev)" $'# hi\nAPI_KEY=sekrit'
 fresh "edit without .sops.yaml explains what to do"
 check sh -c "HOME='$TMP/home/alice' '$SUDSY' edit dev 2>&1 | grep -q 'sudsy init'"
 
+fresh "edit without a terminal refuses an editor not named in SOPS_EDITOR"
+as alice init >/dev/null
+write_vault alice dev $'A=sekrit\n'
+out="$(SOPS_EDITOR= EDITOR=cat HOME="$TMP/home/alice" "$SUDSY" edit dev </dev/null 2>&1)"; rc=$?
+check sh -c "[ $rc -ne 0 ]"
+current="and says to use SOPS_EDITOR"
+check sh -c "printf %s \"\$1\" | grep -q SOPS_EDITOR" _ "$out"
+current="and prints no secret"
+check sh -c "! printf %s \"\$1\" | grep -q sekrit" _ "$out"
+current="nor with no editor set at all (the nano fallback)"
+check sh -c "! env -u EDITOR -u SOPS_EDITOR HOME='$TMP/home/alice' '$SUDSY' edit dev </dev/null >/dev/null 2>&1"
+
 fresh "edit with no changes is not an error"
 as alice init >/dev/null
 write_vault alice dev $'A=1\n'

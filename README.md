@@ -194,7 +194,7 @@ linking it to the release workflow; verify with `npm audit signatures`.
 | --- | --- |
 | `sudsy init` | Finds or creates your age key and adds your public key to `.sops.yaml` (creating it if needed). Safe to run again. |
 | `sudsy key` | Prints your public key, for when someone else is onboarding you. |
-| `sudsy edit <env>` | Edits `<env>.enc.env` in `$SOPS_EDITOR`, then `$EDITOR`, then `nano`. Creates the file if it doesn't exist. |
+| `sudsy edit <env>` | Edits `<env>.enc.env` in `$SOPS_EDITOR`, then `$EDITOR`, then `nano`. Creates the file if it doesn't exist. Without a terminal (a script, CI, an agent) it runs only an editor named in `$SOPS_EDITOR`, rather than one meant for people. That command sees the decrypted file, so pick one that runs unattended and prints nothing of it. |
 | `sudsy run <env> -- cmd…` | Runs `cmd` with that environment's secrets exported. Arguments, stdin and the exit code pass straight through. |
 | `sudsy cat <env>` | Prints the decrypted dotenv. |
 | `sudsy json <env>` | Prints the secrets as one JSON object, handy from scripts. |
