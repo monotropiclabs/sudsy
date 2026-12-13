@@ -261,6 +261,12 @@ cmd_key() { public_keys; }
 cmd_edit() {
   local f; f="$(vault_name "${1:-}")"
   [ -f "$CONFIG" ] || die "no $CONFIG here (run: sudsy init)"
+  # Without a terminal, an editor meant for people (nano, or whatever $EDITOR holds: npx and
+  # npm even set it from .npmrc) can't be used, and some print the decrypted file to the output
+  # instead. So with no terminal, only an editor named in $SOPS_EDITOR runs.
+  if [ -z "${SOPS_EDITOR:-}" ] && ! { [ -t 0 ] && [ -t 1 ]; }; then
+    die "no terminal to edit $f in. To edit from a script, name a command in SOPS_EDITOR: sops runs it with the decrypted file's path."
+  fi
   local rc=0
   SOPS_EDITOR="${SOPS_EDITOR:-${EDITOR:-nano}}" s "$f" || rc=$?
   # sops exits 200 when nothing changed; that's not an error.
